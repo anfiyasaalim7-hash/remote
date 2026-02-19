@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>⚡ Pro Smart Car Remote</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI;
+  background:linear-gradient(-45deg,#0f2027,#203a43,#2c5364,#1c1c1c);
+  background-size:400% 400%;
+  animation:bgMove 12s infinite alternate;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  color:white;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%;}
+  100%{background-position:100% 50%;}
+}
+
+.card{
+  width:340px;
+  padding:25px;
+  border-radius:25px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(15px);
+  box-shadow:0 0 40px rgba(0,255,255,0.4);
+  text-align:center;
+}
+
+h2{
+  margin:5px 0 15px 0;
+  letter-spacing:2px;
+  text-shadow:0 0 10px cyan;
+}
+
+.connect{
+  padding:10px 20px;
+  border:none;
+  border-radius:20px;
+  background:cyan;
+  font-weight:bold;
+  box-shadow:0 0 15px cyan;
+}
+
+.dpad{
+  margin-top:25px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  grid-template-rows:repeat(3,1fr);
+  gap:12px;
+}
+
+.btn{
+  height:80px;
+  border-radius:20px;
+  border:none;
+  font-size:28px;
+  color:white;
+  background:linear-gradient(145deg,#1b2735,#090a0f);
+  box-shadow:0 0 15px rgba(0,255,255,0.5);
+  transition:0.2s;
+}
+
+.btn:active{
+  transform:scale(0.85);
+  box-shadow:0 0 30px #ff00ff;
+  background:#ff00ff;
+}
+
+.mode{
+  margin-top:20px;
+  display:flex;
+  justify-content:center;
+  gap:15px;
+}
+
+.mode button{
+  padding:10px 18px;
+  border:none;
+  border-radius:20px;
+  font-weight:bold;
+  background:#00ff95;
+  box-shadow:0 0 15px #00ff95;
+}
+
+.status{
+  margin-top:15px;
+  font-size:13px;
+  color:#ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>🚗 PRO CONTROL</h2>
+
+<button class="connect" onclick="connect()">🔗 CONNECT</button>
+
+<div class="dpad">
+  <div></div>
+  <button class="btn" onclick="sendCommand('F')">⬆</button>
+  <div></div>
+
+  <button class="btn" onclick="sendCommand('L')">⬅</button>
+  <button class="btn" onclick="sendCommand('S')">⏹</button>
+  <button class="btn" onclick="sendCommand('R')">➡</button>
+
+  <div></div>
+  <button class="btn" onclick="sendCommand('B')">⬇</button>
+  <div></div>
+</div>
+
+<div class="mode">
+  <button onclick="sendCommand('A')">AUTO</button>
+  <button onclick="sendCommand('M')">MANUAL</button>
+</div>
+
+<div class="status" id="status">Not Connected</div>
+
+</div>
+
+<script>
+let device;
+let characteristic;
+
+async function connect(){
+  try{
+    device = await navigator.bluetooth.requestDevice({
+      acceptAllDevices:true,
+      optionalServices:['00001101-0000-1000-8000-00805f9b34fb']
+    });
+
+    const server = await device.gatt.connect();
+    const service = await server.getPrimaryService('00001101-0000-1000-8000-00805f9b34fb');
+    characteristic = await service.getCharacteristic('00001101-0000-1000-8000-00805f9b34fb');
+
+    document.getElementById("status").innerText="Connected ✅";
+  }
+  catch{
+    document.getElementById("status").innerText="Connection Failed ❌";
+  }
+}
+
+function sendCommand(cmd){
+  if(!characteristic){
+    alert("Connect Bluetooth First!");
+    return;
+  }
+  let encoder=new TextEncoder();
+  characteristic.writeValue(encoder.encode(cmd));
+}
+</script>
+
+</body>
+</html>
